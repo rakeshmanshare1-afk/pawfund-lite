@@ -1,0 +1,279 @@
+{
+  "cv_strategy": "5-fold StratifiedGroupKFold(groups=RescuerID)",
+  "rows": 14993,
+  "long_stay_rate": 0.2799,
+  "best_iters": [
+    526,
+    229,
+    208,
+    265,
+    229
+  ],
+  "final_n_estimators": 229,
+  "blend_lgbm_weights": [
+    0.9,
+    0.9,
+    0.9500000000000001,
+    0.9,
+    0.9500000000000001
+  ],
+  "platt_params_lgbm": {
+    "a": 1.031488,
+    "b": 0.013119
+  },
+  "oof_thresholds_lgbm": [
+    0.24,
+    0.28,
+    0.28,
+    0.32,
+    0.27
+  ],
+  "results": [
+    {
+      "model": "Dummy (Mean Rate)",
+      "roc_auc": 0.4995,
+      "pr_auc": 0.2797,
+      "logloss": 0.5929,
+      "brier": 0.2016,
+      "ece": 0.0
+    },
+    {
+      "model": "LogReg (OHE + Num)",
+      "roc_auc": 0.7362,
+      "pr_auc": 0.5153,
+      "logloss": 0.5221,
+      "brier": 0.1729,
+      "ece": 0.0145
+    },
+    {
+      "model": "TF-IDF (Desc Only)",
+      "roc_auc": 0.628,
+      "pr_auc": 0.3712,
+      "logloss": 0.5736,
+      "brier": 0.1944,
+      "ece": 0.0185
+    },
+    {
+      "model": "LightGBM (Tabular)",
+      "roc_auc": 0.7564,
+      "pr_auc": 0.5487,
+      "logloss": 0.5055,
+      "brier": 0.1667,
+      "ece": 0.0075
+    },
+    {
+      "model": "LightGBM Platt",
+      "roc_auc": 0.7562,
+      "pr_auc": 0.5483,
+      "logloss": 0.5056,
+      "brier": 0.1667,
+      "ece": 0.006
+    },
+    {
+      "model": "LGBM+TFIDF Blend",
+      "roc_auc": 0.7587,
+      "pr_auc": 0.5505,
+      "logloss": 0.505,
+      "brier": 0.1665,
+      "ece": 0.016
+    },
+    {
+      "model": "Blend Platt Calib",
+      "roc_auc": 0.7583,
+      "pr_auc": 0.5493,
+      "logloss": 0.5042,
+      "brier": 0.1663,
+      "ece": 0.0063
+    }
+  ],
+  "top_features": [
+    {
+      "feature": "Age",
+      "gain": 9530.66
+    },
+    {
+      "feature": "Breed1",
+      "gain": 8678.67
+    },
+    {
+      "feature": "photo_per_pet",
+      "gain": 5931.33
+    },
+    {
+      "feature": "Sterilized",
+      "gain": 3658.53
+    },
+    {
+      "feature": "desc_upper_ratio",
+      "gain": 2657.97
+    },
+    {
+      "feature": "log_age",
+      "gain": 2072.9
+    },
+    {
+      "feature": "State",
+      "gain": 2037.64
+    },
+    {
+      "feature": "desc_len",
+      "gain": 1798.55
+    },
+    {
+      "feature": "Breed2",
+      "gain": 1485.94
+    },
+    {
+      "feature": "desc_words",
+      "gain": 1074.86
+    },
+    {
+      "feature": "Quantity",
+      "gain": 962.18
+    },
+    {
+      "feature": "PhotoAmt",
+      "gain": 908.48
+    },
+    {
+      "feature": "MaturitySize",
+      "gain": 898.57
+    },
+    {
+      "feature": "Fee",
+      "gain": 824.9
+    },
+    {
+      "feature": "name_len",
+      "gain": 653.57
+    }
+  ],
+  "error_analysis": {
+    "Type": {
+      "1": {
+        "n": 8132,
+        "actual": 0.2969,
+        "pred": 0.3007,
+        "gap": 0.0039
+      },
+      "2": {
+        "n": 6861,
+        "actual": 0.2599,
+        "pred": 0.2553,
+        "gap": -0.0046
+      }
+    },
+    "Vaccinated": {
+      "1": {
+        "n": 5898,
+        "actual": 0.3213,
+        "pred": 0.3226,
+        "gap": 0.0013
+      },
+      "2": {
+        "n": 7227,
+        "actual": 0.2315,
+        "pred": 0.2298,
+        "gap": -0.0016
+      },
+      "3": {
+        "n": 1868,
+        "actual": 0.3367,
+        "pred": 0.3389,
+        "gap": 0.0022
+      }
+    },
+    "has_desc": {
+      "0": {
+        "n": 13,
+        "actual": 0.3846,
+        "pred": 0.3684,
+        "gap": -0.0162
+      },
+      "1": {
+        "n": 14980,
+        "actual": 0.2798,
+        "pred": 0.2799,
+        "gap": 0.0
+      }
+    },
+    "free": {
+      "0": {
+        "n": 2330,
+        "actual": 0.3094,
+        "pred": 0.3002,
+        "gap": -0.0092
+      },
+      "1": {
+        "n": 12663,
+        "actual": 0.2745,
+        "pred": 0.2762,
+        "gap": 0.0017
+      }
+    },
+    "AgeBin": {
+      "0-2m": {
+        "n": 5986,
+        "actual": 0.1667,
+        "pred": 0.1737,
+        "gap": 0.007
+      },
+      "3-6m": {
+        "n": 4228,
+        "actual": 0.2935,
+        "pred": 0.2933,
+        "gap": -0.0002
+      },
+      "7-12m": {
+        "n": 1997,
+        "actual": 0.4261,
+        "pred": 0.4196,
+        "gap": -0.0066
+      },
+      "13-24m": {
+        "n": 1241,
+        "actual": 0.4279,
+        "pred": 0.43,
+        "gap": 0.0021
+      },
+      "25m+": {
+        "n": 1541,
+        "actual": 0.3738,
+        "pred": 0.3541,
+        "gap": -0.0197
+      }
+    },
+    "PhotoBin": {
+      "0": {
+        "n": 341,
+        "actual": 0.6246,
+        "pred": 0.5635,
+        "gap": -0.0611
+      },
+      "1": {
+        "n": 3075,
+        "actual": 0.3285,
+        "pred": 0.3398,
+        "gap": 0.0114
+      },
+      "2-3": {
+        "n": 5029,
+        "actual": 0.2929,
+        "pred": 0.294,
+        "gap": 0.0011
+      },
+      "4-5": {
+        "n": 4028,
+        "actual": 0.257,
+        "pred": 0.2462,
+        "gap": -0.0107
+      },
+      "6+": {
+        "n": 2520,
+        "actual": 0.1849,
+        "pred": 0.1943,
+        "gap": 0.0094
+      }
+    }
+  }
+}
