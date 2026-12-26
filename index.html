@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>CareRoute Lite — AI Pet Fundraising Assistant (PetFinder.my)</title>
+<title>CareRoute Lite v2 — AI Pet Fundraising Assistant (PetFinder.my)</title>
 <style>
   :root {
     --bg: #f6f4ef;
@@ -146,7 +146,7 @@
     font-weight: 600;
     cursor: pointer;
   }
-  .chip-btn:hover { border-color: var(--teal); color: var(--teal); }
+  .chip-btn:hover, .chip-btn.active { border-color: var(--teal); color: var(--teal); background: var(--teal-soft); }
   .form-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -193,10 +193,9 @@
     cursor: pointer;
   }
   .btn:hover { background: var(--teal-dark); }
-  .btn.secondary {
-    background: var(--teal-soft);
-    color: var(--teal-dark);
-  }
+  .btn.secondary { background: var(--teal-soft); color: var(--teal-dark); }
+  .btn.wa { background: #16a34a; color: #fff; }
+  .btn.wa:hover { background: #15803d; }
   .btn.danger { background: var(--red); }
   .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
   .score-hero {
@@ -250,14 +249,61 @@
   }
   .kpi .v { font-size: 1.05rem; font-weight: 800; color: var(--teal-dark); }
   .kpi .l { font-size: 0.7rem; color: var(--muted); }
+  .photo-upload-box {
+    border: 1.5px dashed #99c2c2;
+    background: #f7fbfb;
+    border-radius: 11px;
+    padding: 11px;
+    margin: 10px 0 4px;
+  }
+  .photo-upload-box input[type="file"] {
+    padding: 6px;
+    font-size: 0.82rem;
+    background: #fff;
+  }
+  .photo-report {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--line);
+  }
+  .photo-thumb {
+    width: 82px;
+    height: 82px;
+    object-fit: cover;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    flex-shrink: 0;
+  }
+  .photo-tips {
+    margin: 6px 0 0;
+    padding-left: 16px;
+    font-size: 0.79rem;
+    color: var(--ink);
+  }
+  .photo-tips li { margin-bottom: 3px; }
   .tips-list { list-style: none; padding: 0; margin: 8px 0 0; }
   .tips-list li {
-    padding: 8px 10px;
+    padding: 9px 10px;
     border: 1px solid var(--line);
     border-radius: 9px;
     margin-bottom: 6px;
     font-size: 0.83rem;
     background: #fcfbf9;
+  }
+  .coach-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .apply-coach-btn {
+    flex-shrink: 0;
+    border-color: var(--teal);
+    color: var(--teal-dark);
+    background: var(--teal-soft);
   }
   .tiers {
     display: grid;
@@ -273,10 +319,7 @@
     background: #fff;
     text-align: left;
   }
-  .tier.active {
-    border-color: var(--teal);
-    background: var(--teal-soft);
-  }
+  .tier.active { border-color: var(--teal); background: var(--teal-soft); }
   .tier .rm { font-size: 1rem; font-weight: 800; color: var(--teal-dark); }
   .tier .desc { font-size: 0.74rem; color: var(--muted); }
   .lang-pills { display: flex; gap: 6px; margin-bottom: 8px; }
@@ -311,7 +354,6 @@
   }
   .bar-fill { height: 100%; background: var(--teal); border-radius: 6px; }
   .bar-fill.coral { background: #d97706; }
-  .bar-fill.pred { background: #475569; height: 5px; margin-top: 2px; }
   .stepper {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
@@ -362,8 +404,8 @@
   <div class="wrap">
     <div class="brand-row">
       <div>
-        <h1>CareRoute Lite</h1>
-        <p class="subtitle">Zero-backend AI triage &amp; micro-fundraising assistant for PetFinder.my shelters</p>
+        <h1>CareRoute Lite v2</h1>
+        <p class="subtitle">Zero-backend AI triage, photo coach &amp; micro-fundraising assistant for PetFinder.my</p>
       </div>
       <div class="status-pill" id="modelStatus">
         <span class="dot" id="statusDot"></span>
@@ -375,14 +417,14 @@
 
 <div class="wrap">
   <nav class="tabs" role="tablist">
-    <button class="tab-btn active" data-tab="triage">AI Triage &amp; Fundraiser</button>
+    <button class="tab-btn active" data-tab="triage">AI Triage &amp; Photo Coach</button>
     <button class="tab-btn" data-tab="analysis">Model &amp; Error Analysis</button>
     <button class="tab-btn" data-tab="trust">Trust, Anti-Bot &amp; Clinic Payout</button>
   </nav>
 
   <div id="loadError" class="note err" style="display:none;"></div>
 
-  <!-- TAB 1: TRIAGE & FUNDRAISER -->
+  <!-- TAB 1: TRIAGE, PHOTO COACH & FUNDRAISER -->
   <section id="tab-triage" class="panel active">
     <div class="grid two">
       <!-- LEFT: INPUT FORM -->
@@ -546,11 +588,11 @@
           <div class="btn-row">
             <button type="submit" class="btn">Run LightGBM + Platt Score</button>
           </div>
-          <p class="small" style="margin:8px 0 0;">Runs entirely in your browser — no pet data leaves your device.</p>
+          <p class="small" style="margin:8px 0 0;">Runs 100% inside your browser — no pet data or photos leave your device.</p>
         </form>
       </div>
 
-      <!-- RIGHT: LIVE RESULTS, PHOTO COACH & FUNDRAISER -->
+      <!-- RIGHT: LIVE RESULTS, REAL PHOTO COACH & FUNDRAISER -->
       <div class="grid">
         <div class="card">
           <h2>Long-Stay Risk Prediction <span class="badge mid" id="riskBadge">Waiting...</span></h2>
@@ -574,7 +616,14 @@
             <div class="kpi"><div class="v" id="photoPerPet">--</div><div class="l">Photos / Pet</div></div>
           </div>
 
-          <h3>Photo &amp; Listing Coach (Live Model What-If)</h3>
+          <h3>Real-Time Photo Quality Check (On-Device)</h3>
+          <div class="photo-upload-box">
+            <label for="photoFile">Upload a pet photo to check lighting, blur, contrast &amp; framing:</label>
+            <input id="photoFile" type="file" accept="image/*" />
+            <div id="photoResult" style="display:none;"></div>
+          </div>
+
+          <h3>Listing Coach (1-Click Live What-If)</h3>
           <ul class="tips-list" id="coachList">
             <li>Loading model to compute exact counterfactual risk drops...</li>
           </ul>
@@ -582,7 +631,7 @@
 
         <div class="card">
           <h2>Malaysia Micro-Fundraising Assistant</h2>
-          <p class="small" style="margin:0 0 6px;">Select an RM care tier (recommended automatically from risk &amp; medical gaps):</p>
+          <div class="note" id="tierRecNote" style="margin-top:0;">Analyzing pet profile to suggest best RM care tier...</div>
           <div class="tiers" id="tierGrid">
             <button type="button" class="tier" data-rm="15" data-label="Basic Meals & Deworming">
               <div class="rm">RM 15</div><div class="desc">Meals &amp; deworming</div>
@@ -598,13 +647,15 @@
             </button>
           </div>
 
-   <h3>Simulated Fee Comparison (Illustrative Micro-Donations)</h3>
+          <h3>Simulated Fee Comparison (Illustrative Micro-Donations)</h3>
           <label for="donAmt">Donation Amount: <strong id="donAmtVal">RM 15</strong></label>
           <input id="donAmt" type="range" min="5" max="200" step="5" value="15" />
           <div class="table-wrap" style="margin-top:8px;">
             <table><thead><tr><th>Channel (Illustrative Demo)</th><th>Est. Fee</th><th>Net to Shelter</th></tr></thead><tbody id="feeRows"></tbody></table>
           </div>
-          <p class="small" style="margin:6px 0 0;">Illustrative simulation only (sample card 3.0% + RM 1.00 vs FPX RM 1.00 flat vs DuitNow QR 0.5% scenario). Actual gateway/PayNet rates vary.</p>
+          <p class="small" id="feeSavingsNote" style="margin:6px 0 0;"></p>
+          <p class="small" style="margin:4px 0 0;">Illustrative simulation only (sample card 3.0% + RM 1.00 vs FPX RM 1.00 flat vs DuitNow QR 0.5% scenario). Actual gateway/PayNet rates vary.</p>
+
           <h3>Tri-Lingual Appeal Copy Generator (EN / BM / ZH)</h3>
           <div class="lang-pills">
             <button type="button" class="chip-btn lang-btn active" data-lang="en">EN</button>
@@ -613,7 +664,8 @@
           </div>
           <textarea id="copyOut" readonly style="min-height:110px;background:#faf9f6;"></textarea>
           <div class="btn-row">
-            <button type="button" class="btn secondary" id="copyBtn">Copy Fundraising Post</button>
+            <button type="button" class="btn secondary" id="copyBtn">Copy Appeal Post</button>
+            <button type="button" class="btn wa" id="waShareBtn">Share on WhatsApp</button>
             <span class="small" id="copyStatus" style="align-self:center;"></span>
           </div>
         </div>
@@ -709,230 +761,9 @@
     </div>
   </section>
 </div>
-<footer>CareRoute Lite · Built for <strong>PetFinder.my - AI Fur Good</strong> · Zero-backend static hosting · MIT License · Simulated payments &amp; clinic payouts for hackathon review.</footer>
 
-<script>
-(() => {
-  let MODEL = null, REPORT = null, CAT_LOOKUP = {}, lastScore = null;
-  let selectedTier = { rm: 80, label: 'Medical Checkup & Care' }, activeLang = 'en';
-  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
-  const sigmoid = (z) => 1 / (1 + Math.exp(-Math.max(-35, Math.min(35, z))));
+<footer>CareRoute Lite v2 · Modular ES Architecture · Built for <strong>PetFinder.my - AI Fur Good</strong> · Zero-backend static hosting · MIT License · Simulated payments &amp; clinic payouts for hackathon review.</footer>
 
-  function compileTree(node) {
-    if (!node || node.leaf_value !== undefined) return;
-    if (node.decision_type === '==') node._catSet = new Set(String(node.threshold).split('||').map(Number));
-    compileTree(node.left_child); compileTree(node.right_child);
-  }
-  function evalTree(node, x) {
-    while (node.leaf_value === undefined) {
-      const v = x[node.split_feature], missing = (v === null || v === undefined || Number.isNaN(v));
-      if (node.decision_type === '==') {
-        node = (missing || v < 0) ? (node.default_left ? node.left_child : node.right_child) : (node._catSet.has(v) ? node.left_child : node.right_child);
-      } else {
-        if ((node.missing_type === 'NaN' && missing) || (node.missing_type === 'Zero' && (missing || v === 0))) {
-          node = node.default_left ? node.left_child : node.right_child;
-        } else {
-          node = (missing ? 0 : v) <= node.threshold ? node.left_child : node.right_child;
-        }
-      }
-    }
-    return node.leaf_value;
-  }
-  function readInput() {
-    const val = (id) => Number(document.getElementById(id).value);
-    const name = document.getElementById('petName').value.trim(), desc = document.getElementById('desc').value, dt = desc.trim();
-    return {
-      petName: name || 'this pet', has_name: name.length > 0 ? 1 : 0, name_len: name.length, desc,
-      has_desc: dt.length > 0 ? 1 : 0, desc_len: dt.length, desc_words: dt ? dt.split(/\s+/).length : 0,
-      desc_exclam: (desc.match(/!/g) || []).length,
-      desc_upper_ratio: desc.length ? (desc.match(/[A-Z]/g) || []).length / desc.length : 0,
-      desc_has_contact: /(01\d|\+?60|whatsapp|wa\.me|call|sms|pm\b|dm\b|@|\.com|http|facebook|fb\b|instagram|ig\b|\d{7,})/i.test(desc) ? 1 : 0,
-      Type: val('Type'), Age: Math.max(0, val('Age') || 0), Breed1: val('Breed1') || 0, Breed2: val('Breed2') || 0,
-      Gender: val('Gender'), Color1: val('Color1'), Color2: val('Color2'), Color3: val('Color3'),
-      MaturitySize: val('MaturitySize'), FurLength: val('FurLength'),
-      Vaccinated: val('Vaccinated'), Dewormed: val('Dewormed'), Sterilized: val('Sterilized'), Health: val('Health'),
-      Quantity: Math.max(1, val('Quantity') || 1), Fee: Math.max(0, val('Fee') || 0), State: val('State') || 41326,
-      VideoAmt: Math.max(0, val('VideoAmt') || 0), PhotoAmt: Math.max(0, val('PhotoAmt') || 0)
-    };
-  }
-  function buildFeatureVec(d) {
-    const derived = {
-      ...d, is_free: d.Fee === 0 ? 1 : 0, log_fee: Math.log1p(d.Fee), log_age: Math.log1p(d.Age),
-      has_breed2: d.Breed2 !== 0 ? 1 : 0, num_colors: [d.Color1, d.Color2, d.Color3].filter((c) => c > 0).length,
-      photo_per_pet: d.PhotoAmt / Math.max(1, d.Quantity),
-      med_code1_cnt: [d.Vaccinated, d.Dewormed, d.Sterilized].filter((v) => v === 1).length
-    };
-    return MODEL.feature_order.map((col) => {
-      if (CAT_LOOKUP[col]) { const idx = CAT_LOOKUP[col].get(derived[col]); return idx === undefined ? -1 : idx; }
-      return derived[col];
-    });
-  }
-  function predict(d) {
-    const x = buildFeatureVec(d), trees = MODEL.lgbm_dump.tree_info;
-    let logit = 0; for (let i = 0; i < trees.length; i++) logit += evalTree(trees[i].tree_structure, x);
-    const platt = MODEL.platt || REPORT?.platt_params_lgbm || { a: 1, b: 0 };
-    return { logit, rawProb: sigmoid(logit), calProb: sigmoid(platt.a * logit + platt.b) };
-  }
-  function populateSelect(id, values, preferred, labelFn) {
-    const sel = document.getElementById(id); if (!sel || !Array.isArray(values)) return;
-    sel.innerHTML = values.map((v) => `<option value="${v}">${esc(labelFn(v))}</option>`).join('');
-    if (values.includes(preferred)) sel.value = String(preferred);
-  }
-  function updateScoreUI() {
-    if (!MODEL) return;
-    const d = readInput(), res = predict(d); lastScore = { d, ...res };
-    const thr = MODEL.recommended_threshold ?? 0.28, pct = res.calProb * 100;
-    document.getElementById('calProb').textContent = `${pct.toFixed(1)}%`;
-    document.getElementById('rawProb').textContent = `${(res.rawProb * 100).toFixed(1)}%`;
-    document.getElementById('rawLogit').textContent = res.logit.toFixed(3);
-    document.getElementById('photoPerPet').textContent = (d.PhotoAmt / Math.max(1, d.Quantity)).toFixed(1);
-    document.getElementById('thrLabel').textContent = `${Math.round(thr * 100)}%`;
-    const fill = document.getElementById('meterFill'), badge = document.getElementById('riskBadge');
-    fill.style.width = `${Math.min(100, pct)}%`; document.getElementById('meterThr').style.left = `${thr * 100}%`;
-    if (res.calProb >= 0.45) { badge.className = 'badge high'; badge.textContent = 'High Priority'; fill.style.background = '#b42318'; }
-    else if (res.calProb >= thr) { badge.className = 'badge mid'; badge.textContent = 'Elevated Risk (≥ Threshold)'; fill.style.background = '#c26d1f'; }
-    else { badge.className = 'badge low'; badge.textContent = 'Lower Risk'; fill.style.background = '#067647'; }
-    const tips = [], fmtD = (cf) => { const dl = (cf.calProb - res.calProb) * 100; return `<strong>${(cf.calProb * 100).toFixed(1)}%</strong> (${dl >= 0 ? '+' : ''}${dl.toFixed(1)} pp)`; };
-    if (d.PhotoAmt < 6) tips.push(`<strong>Upload more photos (${d.PhotoAmt} → 6):</strong> Model predicts ${fmtD(predict({ ...d, PhotoAmt: 6 }))}. In PetFinder data, 0-photo listings had <strong>62.5%</strong> long-stay vs <strong>18.5%</strong> with 6+ photos.`);
-    if (d.Vaccinated !== 1) tips.push(`<strong>Complete vaccination:</strong> Model shift to ${fmtD(predict({ ...d, Vaccinated: 1 }))}.`);
-    if (d.Sterilized !== 1) tips.push(`<strong>Spay / neuter (Sterilized = Yes):</strong> Model shift to ${fmtD(predict({ ...d, Sterilized: 1 }))}.`);
-    if (d.desc_len < 160) {
-      const p = `${d.desc} Healthy personality note, house-trained routine, rescue story, and WhatsApp contact 0123456789 for meet-and-greet scheduling.`;
-      tips.push(`<strong>Expand story &amp; add contact info:</strong> (${d.desc_len} → ${p.length} chars) shifts model to ${fmtD(predict({ ...d, desc: p, has_desc: 1, desc_len: p.length, desc_words: p.trim().split(/\s+/).length, desc_upper_ratio: (p.match(/[A-Z]/g) || []).length / p.length, desc_has_contact: 1 }))}.`);
-    }
-    if (d.desc_upper_ratio > 0.25) tips.push(`<strong>Reduce ALL-CAPS shouting:</strong> High uppercase ratio (${Math.round(d.desc_upper_ratio * 100)}%) is a top model signal.`);
-    if (!tips.length) tips.push('<strong>Strong listing fundamentals!</strong> Keep photos fresh and share your RM sponsorship ask across local rescue groups.');
-    document.getElementById('coachList').innerHTML = tips.map((t) => `<li>${t}</li>`).join('');
-    renderCopy();
-  }
-  function renderFeeTable() {
-    const amt = Number(document.getElementById('donAmt').value) || 15;
-    document.getElementById('donAmtVal').textContent = `RM ${amt}`;
-    const rows = [
-      { name: 'Standard Card (3.0% + RM 1.00)*', fee: amt * 0.03 + 1.0 },
-      { name: 'FPX Online Banking (RM 1.00 flat)*', fee: 1.0 },
-      { name: 'DuitNow QR Scenario (0.5%)*', fee: amt * 0.005 }
-    ];
-    document.getElementById('feeRows').innerHTML = rows.map((r, i) => {
-      const net = Math.max(0, amt - r.fee);
-      return `<tr class="${i === 2 ? 'hl' : ''}"><td>${r.name}</td><td>RM ${r.fee.toFixed(2)} (${((r.fee / amt) * 100).toFixed(1)}%)</td><td>RM ${net.toFixed(2)} (${((net / amt) * 100).toFixed(1)}%)</td></tr>`;
-    }).join('');
-  }
-  function renderCopy() {
-    const d = lastScore ? lastScore.d : readInput(), pct = lastScore ? `${(lastScore.calProb * 100).toFixed(0)}%` : 'high';
-    const { rm, label } = selectedTier, tEn = d.Type === 1 ? 'dog' : 'cat', tBm = d.Type === 1 ? 'anjing' : 'kucing', tZh = d.Type === 1 ? '狗狗' : '猫咪';
-    document.getElementById('copyOut').value = {
-      en: `Help ${d.petName} (${d.Age}-month-old rescue ${tEn}) find a home faster!\nOur CareRoute Lite model estimates a ${pct} long-stay risk on PetFinder.my, so ${d.petName} needs extra visibility.\nSponsor RM ${rm} (${label}) — funds go to verified clinic care before payout (demo). Every share & small micro-donation helps! #PetFinderMY #AdoptDontShop`,
-      bm: `Bantu ${d.petName} (${tBm} penyelamat berumur ${d.Age} bulan) mendapat rumah lebih cepat!\nModel CareRoute Lite menganggarkan risiko tinggal lama sekitar ${pct} di PetFinder.my.\nTaja RM ${rm} (${label}) — dana disahkan bersama invois klinik veterinar sebelum bayaran dibuat (demo). Kongsikan untuk bantu ${d.petName}! #PetFinderMY`,
-      zh: `一起帮助 ${d.petName}（${d.Age} 个月大的救助${tZh}）更快找到温暖的家！\nCareRoute Lite 模型预估其长期滞留风险约为 ${pct}。\n仅需赞助 RM ${rm}（${label}），款项将在核实诊所账单后支付（演示流程）。欢迎转发与小额支持！#PetFinderMY`
-    }[activeLang];
-  }
-  function renderReport() {
-    if (!REPORT) return;
-    document.getElementById('cvMeta').textContent = `CV: ${REPORT.cv_strategy} · Rows: ${REPORT.rows} · Long-stay rate: ${(REPORT.long_stay_rate * 100).toFixed(2)}%`;
-    document.getElementById('benchRows').innerHTML = REPORT.results.map((r) => `<tr class="${r.model === 'LightGBM Platt' ? 'hl' : ''}"><td>${esc(r.model)}</td><td>${Number(r.roc_auc).toFixed(4)}</td><td>${Number(r.pr_auc).toFixed(4)}</td><td>${Number(r.logloss).toFixed(4)}</td><td>${Number(r.brier).toFixed(4)}</td><td>${Number(r.ece).toFixed(4)}</td></tr>`).join('');
-    const maxGain = Math.max(1, ...REPORT.top_features.map((f) => f.gain));
-    document.getElementById('featBars').innerHTML = REPORT.top_features.slice(0, 12).map((f) => `<div class="bar-row"><span style="overflow:hidden;text-overflow:ellipsis;">${esc(f.feature)}</span><div class="bar-track"><div class="bar-fill" style="width:${(f.gain / maxGain) * 100}%"></div></div><span style="text-align:right;color:var(--muted);">${Math.round(f.gain)}</span></div>`).join('');
-    renderSlice();
-  }
-  function renderSlice() {
-    if (!REPORT?.error_analysis) return;
-    const data = REPORT.error_analysis[document.getElementById('sliceSelect').value] || {};
-    document.getElementById('sliceChart').innerHTML = Object.entries(data).map(([k, v]) => `<div class="bar-row" style="grid-template-columns:90px 1fr 125px;"><span><strong>${esc(k)}</strong> <span class="small">(n=${v.n})</span></span><div><div class="bar-track" style="height:10px;"><div class="bar-fill coral" style="width:${Math.min(100, v.actual * 100)}%"></div></div><div class="bar-track" style="height:6px;margin-top:3px;"><div class="bar-fill" style="background:#334155;width:${Math.min(100, v.pred * 100)}%"></div></div></div><span class="small" style="text-align:right;">Act ${(v.actual * 100).toFixed(1)}% / Pred ${(v.pred * 100).toFixed(1)}%</span></div>`).join('');
-  }
-  document.querySelectorAll('.tab-btn').forEach((btn) => btn.addEventListener('click', () => {
-    document.querySelectorAll('.tab-btn,.panel').forEach((el) => el.classList.remove('active'));
-    btn.classList.add('active'); document.getElementById(`tab-${btn.dataset.tab}`).classList.add('active');
-  }));
-  document.querySelectorAll('.tier').forEach((t) => t.addEventListener('click', () => {
-    document.querySelectorAll('.tier').forEach((x) => x.classList.remove('active')); t.classList.add('active');
-    selectedTier = { rm: Number(t.dataset.rm), label: t.dataset.label };
-    document.getElementById('donAmt').value = selectedTier.rm; renderFeeTable(); renderCopy();
-  }));
-  document.querySelectorAll('.lang-btn').forEach((b) => b.addEventListener('click', () => {
-    document.querySelectorAll('.lang-btn').forEach((x) => x.classList.remove('active')); b.classList.add('active');
-    activeLang = b.dataset.lang; renderCopy();
-  }));
-  document.getElementById('donAmt').addEventListener('input', renderFeeTable);
-  document.getElementById('sliceSelect').addEventListener('change', renderSlice);
-  document.getElementById('copyBtn').addEventListener('click', async () => {
-    const ta = document.getElementById('copyOut');
-    try { await navigator.clipboard.writeText(ta.value); } catch { ta.select(); document.execCommand('copy'); }
-    document.getElementById('copyStatus').textContent = 'Copied!';
-    setTimeout(() => { document.getElementById('copyStatus').textContent = ''; }, 2000);
-  });
-  function applyPreset(p) {
-    ['name','Type','Age','PhotoAmt','Quantity','Fee','VideoAmt','Vaccinated','Sterilized','Dewormed','Health','desc'].forEach((k) => {
-      document.getElementById(k === 'name' ? 'petName' : k).value = String(p[k]);
-    });
-    if (MODEL?.categories_map?.Breed1?.includes(p.Breed1)) document.getElementById('Breed1').value = String(p.Breed1);
-    updateScoreUI();
-  }
-  document.getElementById('presetUrgent').addEventListener('click', () => applyPreset({ name:'Kopi', Type:1, Age:36, PhotoAmt:0, Quantity:1, Fee:0, VideoAmt:0, Vaccinated:2, Sterilized:2, Dewormed:2, Health:1, Breed1:307, desc:'Friendly older rescue looking for a calm home.' }));
-  document.getElementById('presetMid').addEventListener('click', () => applyPreset({ name:'Milo', Type:2, Age:12, PhotoAmt:2, Quantity:1, Fee:0, VideoAmt:0, Vaccinated:1, Sterilized:1, Dewormed:1, Health:1, Breed1:266, desc:'Calm indoor cat who enjoys sunny windows and gentle pats. Message us on WhatsApp to visit.' }));
-  document.getElementById('presetFast').addEventListener('click', () => applyPreset({ name:'Oren', Type:1, Age:2, PhotoAmt:6, Quantity:1, Fee:0, VideoAmt:1, Vaccinated:1, Sterilized:2, Dewormed:1, Health:1, Breed1:307, desc:'Playful healthy puppy raised with foster kids and socialized with pets. Dewormed and vaccinated with clinic card. WhatsApp 0123456789 to arrange a weekend meet-and-greet.' }));
-  document.getElementById('petForm').addEventListener('submit', (e) => { e.preventDefault(); updateScoreUI(); });
-  document.getElementById('petForm').addEventListener('change', updateScoreUI);
-
-  let recentTs = [], seen = new Set(), payoutStage = 0;
-  const gLog = document.getElementById('guardLog');
-  const logG = (m) => { gLog.innerHTML = `[${new Date().toLocaleTimeString()}] ${esc(m)}<br/>` + gLog.innerHTML; };
-  document.getElementById('pledgeForm').addEventListener('submit', (e) => {
-    e.preventDefault(); const now = Date.now(); recentTs = recentTs.filter((t) => now - t < 60000);
-    const hp = document.getElementById('simBot').checked ? 'spam-bot.tld' : document.getElementById('hpWebsite').value;
-    const name = document.getElementById('donorName').value.trim(), rm = Number(document.getElementById('pledgeRm').value) || 0;
-    const sig = `${name}|${rm}|${document.getElementById('pledgeNote').value.trim()}`.toLowerCase();
-    if (hp.trim()) return logG('BLOCKED: Honeypot field filled (likely bot).');
-    if (recentTs.length >= 3) return logG('BLOCKED: Velocity limit hit (max 3 pledges / 60s).');
-    if (seen.has(sig)) return logG('BLOCKED: Duplicate pledge payload detected.');
-    recentTs.push(now); seen.add(sig); logG(`ACCEPTED (demo): RM ${rm.toFixed(2)} from ${name || 'Anonymous'}.`);
-  });
-  document.getElementById('clearLogBtn').addEventListener('click', () => { recentTs = []; seen.clear(); gLog.textContent = 'Guard state cleared.'; });
-
-  const stageNotes = [
-    '<strong>Stage 1 — Funds Held:</strong> RM 80.00 pledged in escrow simulation. Payout locked until vet invoice is reviewed.',
-    '<strong>Stage 2 — Clinic Invoice Attached:</strong> Clinic registration ID &amp; itemized receipt (RM 80.00) submitted for verification.',
-    '<strong>Stage 3 — Verified Match:</strong> Pet ID, vaccination date, and itemized receipt confirmed by shelter moderator.',
-    '<strong>Stage 4 — Direct Clinic Payout Released (Demo):</strong> RM 80.00 routed directly to registered vet clinic account.'
-  ];
-  function renderPayout(flagged = false) {
-    document.querySelectorAll('#payoutSteps .step').forEach((el) => {
-      const s = Number(el.dataset.s); el.className = 'step' + (s < payoutStage ? ' done' : s === payoutStage ? ' cur' : '');
-    });
-    const box = document.getElementById('payoutStatus');
-    box.className = flagged ? 'note err' : 'note';
-    box.innerHTML = flagged ? '<strong>HOLD — Invoice Flagged:</strong> Potential duplicate/mismatch detected. Funds remain locked.' : stageNotes[payoutStage];
-  }
-  document.getElementById('nextStageBtn').addEventListener('click', () => { if (payoutStage < 3) payoutStage += 1; renderPayout(false); });
-  document.getElementById('flagStageBtn').addEventListener('click', () => renderPayout(true));
-  document.getElementById('resetStageBtn').addEventListener('click', () => { payoutStage = 0; renderPayout(false); });
-
-  async function init() {
-    renderFeeTable();
-    try {
-      const [mRes, rRes] = await Promise.all([
-        fetch('./careroute_v2_lgbm.json', { cache: 'no-cache' }),
-        fetch('./careroute_v2_report.json', { cache: 'no-cache' })
-      ]);
-      if (!mRes.ok || !rRes.ok) throw new Error(`HTTP ${mRes.status}/${rRes.status} — ensure both JSON files sit next to index.html.`);
-      MODEL = await mRes.json(); REPORT = await rRes.json();
-      Object.entries(MODEL.categories_map || {}).forEach(([col, vals]) => { CAT_LOOKUP[col] = new Map(vals.map((v, i) => [v, i])); });
-      MODEL.lgbm_dump.tree_info.forEach((t) => compileTree(t.tree_structure));
-      populateSelect('Breed1', MODEL.categories_map?.Breed1, 307, (v) => `Code ${v}`);
-      populateSelect('Breed2', MODEL.categories_map?.Breed2, 0, (v) => (v === 0 ? '0 (None)' : `Code ${v}`));
-      populateSelect('State', MODEL.categories_map?.State, 41326, (v) => `Code ${v}`);
-      document.getElementById('statusDot').className = 'dot ok';
-      document.getElementById('statusText').textContent = `LGBM + Platt Live (${MODEL.lgbm_dump.tree_info.length} trees)`;
-      updateScoreUI(); renderReport();
-    } catch (err) {
-      document.getElementById('statusDot').className = 'dot err';
-      document.getElementById('statusText').textContent = 'Model load error';
-      const box = document.getElementById('loadError'); box.style.display = 'block';
-      box.innerHTML = `<strong>Could not load local JSON model:</strong> ${esc(err.message)} (Open via GitHub Pages HTTPS.)`;
-    }
-  }
-  init();
-})();
-</script>
+<script type="module" src="./js/app.js"></script>
 </body>
 </html>
