@@ -490,3 +490,263 @@ function renderTrust() {
       <h2 style="margin:0;font-size:1.1rem;">Trust, Anti-Bot &amp; Clinic Escrow (Demo)</h2>
       <div class="fee-row"><span>1. Honeypot &amp; Velocity Cap</span><span>3 pledges / 60s</span></div>
       <div class="fee-row"><span>2. Duplicate Check
+<span>dHash + Listing ID</span></div>
+      <div class="fee-row"><span>3. Stage 1–4 Payout</span><span>Clinic Invoice Gated</span></div>
+      <div class="disclaimer-strip">${escapeHtml(ACT_147_DISCLAIMER.en)}</div>
+    </div>
+  `;
+}
+
+function renderView(route) {
+  if (!viewEl) return;
+  if (route === '#/chat') viewEl.innerHTML = renderChat();
+  else if (route === '#/risk') viewEl.innerHTML = renderRisk();
+  else if (route === '#/fundraise') viewEl.innerHTML = renderFundraise();
+  else if (route === '#/lab') viewEl.innerHTML = renderLab();
+  else if (route === '#/trust') viewEl.innerHTML = renderTrust();
+  else viewEl.innerHTML = renderHome();
+
+  bindViewEvents(route);
+  syncChrome();
+}
+
+function bindViewEvents(route) {
+  if (route === '#/home') {
+    document.getElementById('homePhotoInput')?.addEventListener('change', (e) => {
+      const f = e.target.files?.[0];
+      if (f) handlePhotoFile(f, { goTo: '#/chat' });
+    });
+    document.getElementById('homeManualBtn')?.addEventListener('click', () => {
+      setState({ wizardStep: 1 });
+      navigate('#/risk');
+    });
+    document.querySelectorAll('[data-demo]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const key = btn.getAttribute('data-demo');
+        loadDemoPet(key);
+        computeCurrentRisk();
+        setState({ wizardStep: 3 });
+        navigate('#/risk');
+        showToast(`Loaded ${DEMO_PETS[key]?.petName || key}`);
+      });
+    });
+  }
+
+  if (route === '#/chat') {
+    document.getElementById('clearChatBtn')?.addEventListener('click', () => {
+      clearChatMessages();
+      showToast('Chat cleared');
+    });
+    document.getElementById('chatPhotoInput')?.addEventListener('change', (e) => {
+      const f = e.target.files?.[0];
+      if (f) handlePhotoFile(f, { goTo: '' });
+    });
+
+    const sendPrompt = async (text) => {
+      const clean = String(text || '').trim();
+      if (!clean) return;
+      const s = getState();
+      appendChatMessage({
+        role: 'user',
+        text: clean,
+        thumbUrl: s.activePet.photoDataUrl || ''
+      });
+      showToast('Analyzing...');
+      const reply = await askHybridPetAssistant({
+        prompt: clean,
+        pet: getState().activePet,
+        lang: getState().lang,
+        workerUrl: WORKER_URL
+      });
+      appendChatMessage({ role: 'assistant', card: reply });
+    };
+
+    document.querySelectorAll('[data-quick]').forEach((chip) => {
+      chip.addEventListener('click', () => sendPrompt(chip.getAttribute('data-quick')));
+    });
+
+    document.getElementById('chatForm')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const input = document.getElementById('chatInput');
+      const val = input?.value || '';
+      if (input) input.value = '';
+      sendPrompt(val);
+    });
+  }
+
+  if (route === '#/risk') {
+    document.querySelectorAll('[data-step]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const step = Number(btn.getAttribute('data-step')) || 1;
+        const nameEl = document.getElementById('petNameInput');
+        const typeEl = document.getElementById('petTypeInput');
+        const ageEl = document.getElementById('petAgeInput');
+        const descEl = document.getElementById('petDescInput');
+        const photoAmtEl = document.getElementById('petPhotoAmtInput');
+        const vaccEl = document.getElementById('petVaccInput');
+        const healthEl = document.getElementById('petHealthInput');
+
+        const patch = {};
+        if (nameEl) patch.petName = nameEl.value.trim() || 'Rescue Pet';
+        if (typeEl) patch.Type = Number(typeEl.value) || 1;
+        if (ageEl) patch.Age = Math.max(0, Number(ageEl.value) || 0);
+        if (descEl) patch.desc = descEl.value;
+        if (photoAmtEl) patch.PhotoAmt = Math.max(0, Number(photoAmtEl.value) || 0);
+        if (vaccEl) patch.Vaccinated = Number(vaccEl.value) || 1;
+        if (healthEl) patch.Health = Number(healthEl.value) || 1;
+
+        if (Object.keys(patch).length) updatePet(patch, { recordUndo: true });
+        setState({ wizardStep: step });
+        renderView('#/risk');
+      });
+    });
+
+    document.getElementById('calcRiskBtn')?.addEventListener('click', () => {
+      computeCurrentRisk();
+      setState({ wizardStep: 3 });
+      renderView('#/risk');
+    });
+
+    document.getElementById('coachPhotosBtn')?.addEventListener('click', () => {
+      updatePet({ PhotoAmt: Math.max(6, Number(getState().activePet.PhotoAmt) || 0) }, { recordUndo: true });
+      computeCurrentRisk();
+      renderView('#/risk');
+      showToast('Applied 6 photos what-if');
+    });
+
+    document.getElementById('undoPetBtn')?.addEventListener('click', () => {
+      if (undoPetChange()) {
+        computeCurrentRisk();
+        renderView('#/risk');
+        showToast('Undid last change');
+      }
+    });
+  }
+
+  if (route === '#/fundraise') {
+    document.querySelectorAll('[data-ratio]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        setState({ posterRatio: btn.getAttribute('data-ratio') || '3:4' });
+        renderView('#/fundraise');
+      });
+    });
+
+    document.querySelectorAll('[data-tier]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const tierRm = Number(btn.getAttribute('data-tier')) || 80;
+        updatePet({ tierRm, manualTier: true });
+        renderView('#/fundraise');
+      });
+    });
+
+    const getPosterAndCaption = async () => {
+      const s = getState();
+      const caption =
+        document.getElementById('appealText')?.value ||
+        buildAppealCopy(s.activePet, s.activePet.lastRisk, s.lang);
+      const canvas = await renderPosterCanvas({
+        pet: s.activePet,
+        ratio: s.posterRatio,
+        lang: s.lang
+      });
+      const blob = await canvasToPngBlob(canvas);
+      const filename = `${(s.activePet.petName || 'careroute').toLowerCase().replace(/\W+/g, '-')}-${s.posterRatio.replace(':', 'x')}.png`;
+      return { blob, filename, caption };
+    };
+
+    document.getElementById('nativeShareBtn')?.addEventListener('click', async () => {
+      try {
+        const { blob, filename, caption } = await getPosterAndCaption();
+        const res = await sharePosterNative({ blob, filename, caption });
+        if (!res.ok && res.reason !== 'aborted') {
+          triggerBlobDownload(blob, filename);
+          await copyTextSafely(caption);
+          showToast('Poster saved & caption copied');
+        }
+      } catch {
+        showToast('Could not generate poster');
+      }
+    });
+
+    document.getElementById('igSaveCopyBtn')?.addEventListener('click', async () => {
+      try {
+        const { blob, filename, caption } = await getPosterAndCaption();
+        triggerBlobDownload(blob, filename);
+        await copyTextSafely(caption);
+        showToast('IG poster saved & caption copied');
+      } catch {
+        showToast('Export failed');
+      }
+    });
+
+    document.getElementById('fbShareBtn')?.addEventListener('click', async () => {
+      const caption = document.getElementById('appealText')?.value || '';
+      await copyTextSafely(caption);
+      showToast('Caption copied! Paste in Facebook');
+      window.open(
+        `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(window.location.href)}`,
+        '_blank',
+        'noopener,noreferrer'
+      );
+    });
+  }
+}
+
+document.addEventListener('click', (e) => {
+  const routeBtn = e.target.closest('[data-route]');
+  if (routeBtn) {
+    const target = routeBtn.getAttribute('data-route');
+    setDrawerOpen(false);
+    navigate(target);
+    return;
+  }
+
+  const langBtn = e.target.closest('[data-lang]');
+  if (langBtn) {
+    const lang = langBtn.getAttribute('data-lang') || 'en';
+    setState({ lang });
+    renderView(getState().route);
+    showToast(`Language: ${lang.toUpperCase()}`);
+  }
+});
+
+menuBtn?.addEventListener('click', () => setDrawerOpen(true));
+drawerCloseBtn?.addEventListener('click', () => setDrawerOpen(false));
+scrimEl?.addEventListener('click', () => setDrawerOpen(false));
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && drawerEl?.classList.contains('open')) {
+    setDrawerOpen(false);
+  }
+});
+
+themeToggleBtn?.addEventListener('click', () => {
+  const next = getState().theme === 'dark' ? 'light' : 'dark';
+  setState({ theme: next });
+  showToast(next === 'dark' ? 'OLED Dark enabled' : 'Light theme enabled');
+});
+
+subscribe((nextState, prevState) => {
+  syncChrome();
+  if (
+    nextState.route === '#/chat' &&
+    (nextState.chatMessages !== prevState.chatMessages ||
+      nextState.activePet.photoDataUrl !== prevState.activePet.photoDataUrl)
+  ) {
+    renderView('#/chat');
+  }
+});
+
+startRouter((route) => {
+  setState({ route });
+  renderView(route);
+});
+
+(async () => {
+  await initLegacyModules();
+  try {
+    await loadModel('/pawfund-lite/careroute_v2_lgbm.json');
+    setState({ modelReady: true, modelError: '' });
+  } catch {
+    setState({ modelReady: false, modelError: 'Fallback' });
+  }
+})();
