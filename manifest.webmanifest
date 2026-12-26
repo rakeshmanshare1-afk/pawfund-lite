@@ -1,0 +1,20 @@
+{
+  "name": "CareRoute — AI Pet Triage & Fundraising",
+  "short_name": "CareRoute",
+  "description": "Scan-first mobile PWA for PetFinder.my animal welfare triage, 3-step LightGBM risk scoring, and multi-platform rescue posters.",
+  "scope": "/pawfund-lite/",
+  "start_url": "/pawfund-lite/#/home",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#F8F6F1",
+  "theme_color": "#0D6B68",
+  "categories": ["lifestyle", "utilities", "social"],
+  "icons": [
+    {
+      "src": "/pawfund-lite/css/tokens.css",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
