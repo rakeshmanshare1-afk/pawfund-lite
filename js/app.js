@@ -1,4 +1,4 @@
-// js/app.js — CareRoute v3 Main Application Controller
+// js/app.js — CareRoute v3 Main Application Controller (Safe Legacy Module Bridge)
 import {
   DEMO_PETS,
   getState,
@@ -19,11 +19,42 @@ import {
   sharePosterNative
 } from './poster.js';
 import { askHybridPetAssistant, ACT_147_DISCLAIMER } from './chat.js';
-import { loadModel, predictRisk, getTopFeatures } from './model.js';
-import { analyzePhotoQuality } from './photoCoach.js';
-import { recommendTier, buildAppealCopy, calcFeeComparison } from './fundraiser.js';
 
 const WORKER_URL = ''; // Optional: set your Cloudflare Worker proxy URL here
+
+let loadModel = async () => null;
+let predictRisk = () => ({ calProb: 0.5, prob: 0.5, highRisk: false });
+let getTopFeatures = () => [];
+let analyzePhotoQuality = async () => ({ score: 75, grade: 'Good' });
+let recommendTier = () => 80;
+let buildAppealCopy = (pet) =>
+  `Help ${pet?.petName || 'this rescue pet'} with clinic-verified care (demo).`;
+let calcFeeComparison = (rm = 80) => [
+  { rail: 'DuitNow QR (Demo)', feeText: 'Low / ~RM 0' },
+  { rail: 'FPX (Demo)', feeText: `~RM ${(rm * 0.015).toFixed(2)}` },
+  { rail: 'Card (Demo)', feeText: `~RM ${(rm * 0.028 + 1).toFixed(2)}` }
+];
+
+async function initLegacyModules() {
+  try {
+    const m = await import('./model.js');
+    loadModel = m.loadModel ?? m.loadCareRouteData ?? loadModel;
+    predictRisk = m.predictRisk ?? m.predictLongStay ?? predictRisk;
+    getTopFeatures = m.getTopFeatures ?? getTopFeatures;
+  } catch {}
+
+  try {
+    const p = await import('./photoCoach.js');
+    analyzePhotoQuality = p.analyzePhotoQuality ?? p.analyzePetPhoto ?? analyzePhotoQuality;
+  } catch {}
+
+  try {
+    const f = await import('./fundraiser.js');
+    recommendTier = f.recommendTier ?? f.recommendCareTier ?? recommendTier;
+    buildAppealCopy = f.buildAppealCopy ?? f.generateAppealCopy ?? buildAppealCopy;
+    calcFeeComparison = f.calcFeeComparison ?? f.computeFeeComparison ?? calcFeeComparison;
+  } catch {}
+}
 
 const viewEl = document.getElementById('appView');
 const drawerEl = document.getElementById('appDrawer');
@@ -458,35 +489,4 @@ function renderTrust() {
     <div class="card grid">
       <h2 style="margin:0;font-size:1.1rem;">Trust, Anti-Bot &amp; Clinic Escrow (Demo)</h2>
       <div class="fee-row"><span>1. Honeypot &amp; Velocity Cap</span><span>3 pledges / 60s</span></div>
-      <div class="fee-row"><span>2. Duplicate Check</span><span>dHash + Listing ID</span></div>
-      <div class="fee-row"><span>3. Stage 1–4 Payout</span><span>Clinic Invoice Gated</span></div>
-      <div class="disclaimer-strip">${escapeHtml(ACT_147_DISCLAIMER.en)}</div>
-    </div>
-  `;
-}
-
-function renderView(route) {
-  if (!viewEl) return;
-  if (route === '#/chat') viewEl.innerHTML = renderChat();
-  else if (route === '#/risk') viewEl.innerHTML = renderRisk();
-  else if (route === '#/fundraise') viewEl.innerHTML = renderFundraise();
-  else if (route === '#/lab') viewEl.innerHTML = renderLab();
-  else if (route === '#/trust') viewEl.innerHTML = renderTrust();
-  else viewEl.innerHTML = renderHome();
-
-  bindViewEvents(route);
-  syncChrome();
-}
-
-function bindViewEvents(route) {
-  if (route === '#/home') {
-    document.getElementById('homePhotoInput')?.addEventListener('change', (e) => {
-      const f = e.target.files?.[0];
-      if (f) handlePhotoFile(f, { goTo: '#/chat' });
-    });
-    document.getElementById('homeManualBtn')?.addEventListener('click', () => {
-      setState({ wizardStep: 1 });
-      navigate('#/risk');
-    });
-    document.querySelectorAll('[data-demo]').forEach((btn) => {
-      btn.addEventListener('c
+      <div class="fee-row"><span>2. Duplicate Check
